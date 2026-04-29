@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyKnowledge 项目指挥台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F1F5F9;height:100vh;overflow:hidden;color:#111827}
+#app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:180px;background:#0F172A;display:flex;flex-direction:column;flex-shrink:0}
+.sb-hd{padding:16px 14px 14px;border-bottom:1px solid #1E293B}
+.sb-logo{font-size:13px;font-weight:600;color:#F1F5F9}
+.sb-sub{font-size:10px;color:#475569;margin-top:3px}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto}
+.sb-btn{width:100%;padding:9px 14px;background:none;color:#94A3B8;border:none;cursor:pointer;text-align:left;font-size:12px;display:flex;flex-direction:column;border-left:2px solid transparent;transition:all .1s}
+.sb-btn.on{background:#1E293B;color:#F1F5F9;border-left-color:#1D9E75;font-weight:500}
+.sb-btn:hover:not(.on){background:#1E293B55;color:#CBD5E1}
+.sb-btn-s{font-size:10px;color:#475569;margin-top:1px}
+.sb-btn.on .sb-btn-s{color:#64748B}
+.sb-ft{padding:12px 14px;border-top:1px solid #1E293B;font-size:10px;color:#475569;line-height:1.7}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;border-bottom:1px solid #E2E8F0;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.tb-title{font-size:15px;font-weight:600;color:#0F172A}
+.tb-sub{font-size:11px;color:#94A3B8;margin-top:1px}
+.tb-sync{font-size:10px;color:#94A3B8}
+.content{flex:1;overflow-y:auto;padding:18px;background:#F1F5F9}
+/* Cards */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:16px}
+.ct{font-size:13px;font-weight:600;color:#111827;margin-bottom:12px}
+.scard{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;border-top-width:3px;border-top-style:solid}
+.sl{font-size:11px;color:#6B7280;margin-bottom:6px}
+.sv{font-size:26px;font-weight:600;line-height:1}
+.ss{font-size:11px;color:#9CA3AF;margin-top:4px}
+/* Phase bar */
+.ph-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ph-lbl{font-size:11px;color:#374151;flex:1}
+.ph-bg{width:80px;height:5px;background:#F3F4F6;border-radius:3px;overflow:hidden;flex-shrink:0}
+.ph-fill{height:100%;border-radius:3px}
+.ph-pct{font-size:11px;color:#9CA3AF;min-width:30px;text-align:right}
+/* Todo items */
+.ti{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #F3F4F6}
+.ti:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tn{font-size:12px;font-weight:500;color:#111827;margin-bottom:3px}
+/* Handoff box */
+.hbox{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:16px}
+.ht{font-size:12px;font-weight:600;color:#92400E;margin-bottom:10px}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hl{font-size:10px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.hv{font-size:11px;line-height:1.6}
+/* Pills */
+.pill{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500}
+/* Phase board */
+.ptabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.ptab{padding:7px 12px;border-radius:7px;border:1.5px solid #E5E7EB;background:#fff;color:#374151;cursor:pointer;font-size:11px;font-weight:500;transition:all .15s}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tcard{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;border-left-width:3px;border-left-style:solid;cursor:default}
+.tid{font-size:10px;color:#9CA3AF;font-family:monospace}
+.tname{font-size:12px;font-weight:500;color:#111827;margin:7px 0 8px;line-height:1.5}
+.ttags{display:flex;gap:4px;flex-wrap:wrap}
+.tnote{font-size:10px;color:#9CA3AF;border-top:1px solid #F3F4F6;padding-top:6px;margin-top:8px;line-height:1.5}
+/* Table */
+.frow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.frow select{padding:6px 10px;border-radius:6px;border:1px solid #E5E7EB;font-size:11px;background:#fff;color:#374151;cursor:pointer}
+.tbl-wrap{background:#fff;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{background:#F9FAFB}
+th{padding:10px;text-align:left;color:#6B7280;font-weight:600;font-size:10px;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #F3F4F6;color:#111827;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#FAFAFA}
+/* Log */
+.lhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.lc{font-size:12px;color:#6B7280}
+.badd{padding:8px 14px;border:none;border-radius:7px;cursor:pointer;font-size:12px;color:#fff}
+.fbox{border-radius:10px;padding:16px;margin-bottom:14px;border:1px solid #E5E7EB}
+.fi{margin-bottom:10px}
+.fl{font-size:10px;color:#374151;font-weight:600;display:block;margin-bottom:3px}
+.finput,.fta{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #E5E7EB;font-size:11px;box-sizing:border-box;font-family:inherit;color:#111827;background:#fff}
+.fta{resize:vertical}
+.fbtns{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fbtns select{padding:7px 10px;border-radius:6px;border:1px solid #E5E7EB;font-size:11px;background:#fff;color:#374151}
+.bsave{padding:7px 18px;border:none;border-radius:6px;cursor:pointer;font-size:11px;color:#fff}
+.bcancel{padding:7px 12px;background:#fff;color:#6B7280;border:1px solid #D1D5DB;border-radius:6px;cursor:pointer;font-size:11px}
+.llist{display:flex;flex-direction:column;gap:10px}
+.lcard{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:16px}
+.lchd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px}
+.lct{font-weight:600;color:#111827;font-size:13px;flex:1}
+.lcm{display:flex;gap:5px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.lcd{font-size:10px;color:#9CA3AF}
+.lcb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lfl{font-size:10px;font-weight:600;color:#9CA3AF;text-transform:uppercase;margin-bottom:3px}
+.lfv{font-size:11px;line-height:1.6}
+.pit-card{border-left:3px solid #EF4444}
+/* Handoff edit */
+.hbtns{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.hbtn{padding:8px 14px;border:none;border-radius:7px;cursor:pointer;font-size:12px;color:#fff}
+/* Prompt box */
+.pbox{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-top:14px}
+.ppre{font-size:10px;color:#374151;line-height:1.7;white-space:pre-wrap;margin:0;font-family:monospace;background:#EFF6FF;padding:12px;border-radius:7px;color:#1E40AF}
+/* Extract */
+.ebox{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:16px;margin-bottom:14px}
+.rbox{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:16px}
+.errbox{background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px;color:#991B1B;font-size:11px;margin-bottom:12px}
+/* Sync */
+.sexp{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:16px}
+.simp{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:16px}
+.sdrive{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:16px;margin-bottom:10px}
+.scw{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:16px}
+.sbtn{padding:8px 14px;border:none;border-radius:7px;cursor:pointer;font-size:11px;color:#fff;width:100%;margin-top:4px}
+.cwpre{font-size:10px;background:#FEF3C7;padding:12px;border-radius:7px;white-space:pre-wrap;margin-bottom:10px;font-family:monospace;line-height:1.6;color:#92400E}
+/* Env */
+.erow{display:flex;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #F3F4F6}
+.erow:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.ek{font-size:11px;color:#6B7280;font-weight:500}
+.ev{font-size:11px}
+.ag{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #F3F4F6}
+.ag:last-child{border-bottom:none}
+.prow{display:flex;gap:12px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #F3F4F6;align-items:flex-start}
+.prow:last-child{border-bottom:none}
+.pk{font-size:11px;color:#6B7280;font-weight:500;min-width:110px;flex-shrink:0}
+pcode{font-size:10px;color:#374151;background:#F3F4F6;padding:2px 8px;border-radius:4px;font-family:monospace;word-break:break-all}
+/* Sync status */
+.sstatus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.sst{background:#F9FAFB;border-radius:8px;padding:12px;text-align:center}
+.sstl{font-size:10px;color:#9CA3AF;margin-bottom:4px}
+.sstv{font-size:12px;font-weight:600}
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px}
+/* Modal overlay */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:12px;padding:24px;max-width:480px;width:90%;max-height:80vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:600;color:#111827;margin-bottom:16px}
+/* Info panel */
+.info-panel{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:16px;margin-bottom:14px}
+.info-title{font-size:12px;font-weight:600;color:#1E40AF;margin-bottom:6px}
+.info-body{font-size:11px;color:#1E40AF;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sidebar">
+    <div class="sb-hd">
+      <div class="sb-logo">MyKnowledge</div>
+      <div class="sb-sub">项目指挥台 · Command Center</div>
+    </div>
+    <div class="sb-nav" id="nav"></div>
+    <div class="sb-ft">
+      <div id="sb1">进行中 Phase: —</div>
+      <div id="sb2" style="margin-top:2px">高优先待办: —</div>
+      <div id="sb3" style="margin-top:4px;color:#334155;font-size:9px"></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="tb-title" id="tbt">总览</div>
+        <div class="tb-sub">MyKnowledge 个人AI知识库系统</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="tb-sync" id="tbs"></div>
+        <button onclick="showReadme()" style="padding:5px 12px;background:#1D9E75;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:11px">Claude 读取指令</button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div id="readme-modal" style="display:none" class="modal-bg">
+  <div class="modal">
+    <div class="modal-title">Claude / Cowork 读取指令</div>
+    <div style="font-size:11px;color:#6B7280;margin-bottom:12px;line-height:1.6">将以下内容发给 Claude 或 Cowork，AI 会读取这个页面的所有项目状态，立即恢复上下文。</div>
+    <pre id="readme-text" style="font-size:10px;background:#F1F5F9;padding:14px;border-radius:8px;white-space:pre-wrap;font-family:monospace;line-height:1.7;color:#374151;margin-bottom:14px;max-height:300px;overflow-y:auto"></pre>
+    <div style="display:flex;gap:8px">
+      <button id="readme-copy-btn" onclick="copyReadme()" style="padding:8px 18px;background:#1D9E75;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12px">复制指令</button>
+      <button onclick="document.getElementById('readme-modal').style.display='none'" class="bcancel">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TABS=[{id:"dash",l:"总览",s:"Overview"},{id:"phase",l:"Phase 看板",s:"Board"},{id:"todo",l:"TodoList",s:"任务列表"},{id:"dec",l:"决策日志",s:"Decisions"},{id:"pit",l:"踩坑记录",s:"Pitfalls"},{id:"hand",l:"会话交接",s:"Handoff"},{id:"ext",l:"AI 提炼",s:"Extract"},{id:"env",l:"环境配置",s:"Env"},{id:"sync",l:"数据同步",s:"Sync"}];
+const SC={done:{l:"完成",bg:"#DCFCE7",c:"#166534",d:"#22C55E"},active:{l:"进行中",bg:"#DBEAFE",c:"#1E40AF",d:"#3B82F6"},todo:{l:"待开始",bg:"#F3F4F6",c:"#6B7280",d:"#9CA3AF"},blocked:{l:"阻塞",bg:"#FEE2E2",c:"#991B1B",d:"#EF4444"}};
+const PC={高:{bg:"#FEE2E2",c:"#991B1B"},中:{bg:"#FEF3C7",c:"#92400E"},低:{bg:"#ECFDF5",c:"#065F46"}};
+const DC={"WORK域":"#1D9E75","STARTUP域":"#534AB7","投资域":"#BA7517","COMMON域":"#993C1D","架构层":"#6B7280","配置层":"#993C1D","MCP层":"#185FA5","自动化层":"#185FA5","运行层":"#BA7517","工具层":"#CC8800","全域":"#374151"};
+const pl=(l,bg,c)=>`<span class="pill" style="background:${bg};color:${c}">${l}</span>`;
+const sb=s=>{const x=SC[s]||SC.todo;return pl(x.l,x.bg,x.c)};
+const pb=p=>{const x=PC[p]||PC["低"];return pl(p,x.bg,x.c)};
+const db=d=>{const col=DC[d]||"#6B7280";return`<span class="pill" style="background:${col}22;color:${col};border:1px solid ${col}44">${d}</span>`};
+const cp=ts=>ts.length?Math.round(ts.filter(t=>t.status==="done").length/ts.length*100):0;
+
+const INIT={
+version:"1.0.0",lastSync:null,lastSyncSource:null,
+project:{name:"MyKnowledge 个人AI知识库系统",vaultPath:"H:\\マイドライブ\\MyKnowledge\\",dataFile:"H:\\マイドライブ\\MyKnowledge\\_system\\project_board.json",githubPages:""},
+phases:[{id:0,name:"Vault架构设计",color:"#6B7280"},{id:1,name:"原始资料整理",color:"#1D9E75"},{id:2,name:"LLM Wiki 编译",color:"#534AB7"},{id:3,name:"Skill 体系",color:"#BA7517"},{id:4,name:"运行环境配置",color:"#993C1D"},{id:5,name:"MCP & 自动化",color:"#185FA5"},{id:6,name:"项目指挥台",color:"#CC8800"}],
+tasks:[
+{id:"0.1",phase:0,name:"Vault 整体文件夹结构",domain:"架构层",priority:"高",status:"done",hours:"2h",note:"H:\\マイドライブ\\MyKnowledge\\ 个人Gmail账号"},
+{id:"0.2",phase:0,name:"Karpathy 三层目录 raw/wiki/skills/",domain:"架构层",priority:"高",status:"done",hours:"1h",note:"三层分离架构"},
+{id:"0.3",phase:0,name:"CLAUDE.md 根目录基础版",domain:"架构层",priority:"高",status:"done",hours:"2h",note:"基础版完成，Phase 2后需深化"},
+{id:"0.4",phase:0,name:"NAMING_CONVENTION.md 命名规范",domain:"架构层",priority:"高",status:"done",hours:"1h",note:"基础版完成含YAML规范"},
+{id:"0.5",phase:0,name:"Obsidian vault 初始化",domain:"架构层",priority:"中",status:"done",hours:"1h",note:"Windows上已配置"},
+{id:"0.6",phase:0,name:"Cowork MCP 读写验证",domain:"架构层",priority:"高",status:"done",hours:"1h",note:"已验证可读写H盘文件"},
+{id:"0.7",phase:0,name:"handoff.md / MASTER_INDEX.md",domain:"架构层",priority:"中",status:"done",hours:"0.5h",note:"空文件已建，内容待填"},
+{id:"1.0",phase:1,name:"kb_rename.py 脚本升级",domain:"架构层",priority:"高",status:"todo",hours:"3h",note:"API已充值，先扫描文件了解产品体系"},
+{id:"1.1",phase:1,name:"Raw 整理规则定义",domain:"架构层",priority:"高",status:"todo",hours:"2h",note:"每个原始文件对应 _register.md 登记文件"},
+{id:"1.2",phase:1,name:"WORK域 T物流项目资料放入 raw/",domain:"WORK域",priority:"高",status:"active",hours:"3h",note:"76个文件 GTP为主+少量Handling"},
+{id:"1.3",phase:1,name:"WORK域 补充技术文档",domain:"WORK域",priority:"高",status:"todo",hours:"5h",note:"JIS/ISO法规/供应商手册/历史方案"},
+{id:"1.4",phase:1,name:"vendor_alias.md 供应商别名对照表",domain:"WORK域",priority:"高",status:"todo",hours:"1h",note:"中/日/英三语对照"},
+{id:"1.5",phase:1,name:"STARTUP域 三方向原始资料",domain:"STARTUP域",priority:"中",status:"todo",hours:"4h",note:"WORK域跑通后推进"},
+{id:"1.6",phase:1,name:"INVEST域 原始资料",domain:"投资域",priority:"中",status:"todo",hours:"2h",note:"完全独立域"},
+{id:"1.7",phase:1,name:"COMMON域 通用原始资料",domain:"COMMON域",priority:"中",status:"todo",hours:"2h",note:"SEO/网站/报价/市场"},
+{id:"2.0",phase:2,name:"Wiki 编译指令模板（三视点框架）",domain:"架构层",priority:"高",status:"todo",hours:"4h",note:"最重要！先完成此项再执行任何编译"},
+{id:"2.1",phase:2,name:"Wiki 质量标准文件 §A-§E",domain:"架构层",priority:"高",status:"todo",hours:"2h",note:"有此标准LLM编译才有质量基准"},
+{id:"2.2",phase:2,name:"T物流项目 Wiki 重新编译",domain:"WORK域",priority:"高",status:"active",hours:"6h",note:"初步测试质量不足，等新指令后重跑"},
+{id:"2.3",phase:2,name:"WORK域 业务流程 wiki",domain:"WORK域",priority:"高",status:"todo",hours:"15h",note:"需求/方案/系统/报价/规划/实施/测试/管理/售后"},
+{id:"2.4",phase:2,name:"WORK域 技术规格 wiki",domain:"WORK域",priority:"高",status:"todo",hours:"10h",note:"AMR/GTP/WMS/接口/电气/网络"},
+{id:"2.5",phase:2,name:"WORK域 合规 wiki（JIS/ISO）",domain:"WORK域",priority:"高",status:"todo",hours:"6h",note:"条款↔适用场景↔设备三方关联"},
+{id:"2.6",phase:2,name:"WORK域 案例 wiki",domain:"WORK域",priority:"中",status:"todo",hours:"4h",note:"T物流项目为第一个"},
+{id:"2.7",phase:2,name:"数据分析 wiki 独立模块",domain:"WORK域",priority:"高",status:"todo",hours:"4h",note:"今日发现被漏掉的重要模块"},
+{id:"2.8",phase:2,name:"STARTUP域 三方向 wiki",domain:"STARTUP域",priority:"中",status:"todo",hours:"12h",note:"技术部分引用WORK域wiki"},
+{id:"2.9",phase:2,name:"INVEST域 分析框架 wiki",domain:"投资域",priority:"中",status:"todo",hours:"5h",note:"Zettelkasten原子化原则"},
+{id:"2.10",phase:2,name:"COMMON域 通用知识 wiki",domain:"COMMON域",priority:"中",status:"todo",hours:"3h",note:"SEO/网站/报价/市场方法论"},
+{id:"2.11",phase:2,name:"MASTER_INDEX 填充",domain:"全域",priority:"高",status:"todo",hours:"2h",note:"Phase 2主体完成后填写"},
+{id:"2.12",phase:2,name:"Wiki 健康检查机制",domain:"架构层",priority:"中",status:"todo",hours:"2h",note:"孤立页面/矛盾/过期检测"},
+{id:"2.13",phase:2,name:"CLAUDE.md 深化优化",domain:"架构层",priority:"高",status:"todo",hours:"3h",note:"Phase 0是占位版，此处做真正深化版"},
+{id:"2.14",phase:2,name:"YAML 规范落地",domain:"架构层",priority:"中",status:"todo",hours:"3h",note:"所有wiki文件添加规范头部"},
+{id:"3.1",phase:3,name:"需求分析 Skill",domain:"WORK域",priority:"高",status:"todo",hours:"4h",note:"输入客户场景→需求定义清单"},
+{id:"3.2",phase:3,name:"方案设计 Skill",domain:"WORK域",priority:"高",status:"todo",hours:"4h",note:"输入需求→AMR/GTP方案草稿"},
+{id:"3.3",phase:3,name:"合规核查 Skill（JIS/ISO）",domain:"WORK域",priority:"高",status:"todo",hours:"4h",note:"输入方案→逐条核查报告"},
+{id:"3.4",phase:3,name:"项目规划 Skill",domain:"WORK域",priority:"中",status:"todo",hours:"3h",note:"输入项目类型→里程碑+工期"},
+{id:"3.5",phase:3,name:"报价估算 Skill",domain:"WORK域",priority:"中",status:"todo",hours:"3h",note:"输入参数→初步报价框架"},
+{id:"3.6",phase:3,name:"售后方案 Skill",domain:"WORK域",priority:"中",status:"todo",hours:"3h",note:"输入设备类型→售后服务菜单"},
+{id:"3.7",phase:3,name:"创业方案设计 Skill",domain:"STARTUP域",priority:"高",status:"todo",hours:"4h",note:"三个方向共用模板"},
+{id:"3.8",phase:3,name:"市场分析 Skill",domain:"STARTUP域",priority:"中",status:"todo",hours:"4h",note:"调用市场wiki+实时搜索MCP"},
+{id:"3.9",phase:3,name:"SEO & 网站 Skill",domain:"STARTUP域",priority:"中",status:"todo",hours:"3h",note:"引用COMMON域SEO wiki"},
+{id:"3.10",phase:3,name:"个股分析 Skill",domain:"投资域",priority:"中",status:"todo",hours:"4h",note:"调用投资框架wiki+实时财务数据"},
+{id:"3.11",phase:3,name:"行业分析 Skill",domain:"投资域",priority:"中",status:"todo",hours:"4h",note:"Zettelkasten行业wiki网络"},
+{id:"3.12",phase:3,name:"Slash Commands 快捷指令库",domain:"全域",priority:"中",status:"todo",hours:"2h",note:"/work:proposal /work:compliance 等"},
+{id:"3.13",phase:3,name:"System Prompt 配置",domain:"全域",priority:"中",status:"todo",hours:"2h",note:"WORK/STARTUP/INVEST各建一个Project"},
+{id:"3.14",phase:3,name:"输出模板库",domain:"运行层",priority:"高",status:"todo",hours:"8h",note:"日语标准模板，Skill调用基础"},
+{id:"4.1",phase:4,name:"settings.json 全局权限配置",domain:"配置层",priority:"高",status:"todo",hours:"1h",note:"allowedTools/autoApprove/env"},
+{id:"4.2",phase:4,name:"settings.json 项目级配置",domain:"配置层",priority:"中",status:"todo",hours:"1h",note:"各域子目录专属配置"},
+{id:"4.3",phase:4,name:"Hook — SessionStart",domain:"配置层",priority:"高",status:"todo",hours:"2h",note:"跨会话记忆核心机制"},
+{id:"4.4",phase:4,name:"Hook — PreToolUse（raw/保护）",domain:"配置层",priority:"高",status:"todo",hours:"2h",note:"防止LLM误操作原始资料"},
+{id:"4.5",phase:4,name:"Hook — PostToolUse（格式化）",domain:"配置层",priority:"中",status:"todo",hours:"1h",note:"prettier/ruff等"},
+{id:"4.6",phase:4,name:"Hook — Stop/SessionEnd",domain:"配置层",priority:"高",status:"todo",hours:"2h",note:"每次会话结束自动执行"},
+{id:"4.7",phase:4,name:"handoff.md 格式设计",domain:"配置层",priority:"高",status:"todo",hours:"1h",note:"格式简洁不超过1000字"},
+{id:"4.8",phase:4,name:"CLAUDE.md 域级（四个域）",domain:"配置层",priority:"中",status:"todo",hours:"3h",note:"各域专属规则"},
+{id:"5.1",phase:5,name:"MCP — 文件系统",domain:"MCP层",priority:"高",status:"active",hours:"1h",note:"今日Cowork已验证可用"},
+{id:"5.2",phase:5,name:"MCP — Google Drive",domain:"MCP层",priority:"中",status:"done",hours:"1h",note:"今日已验证可用"},
+{id:"5.3",phase:5,name:"MCP — 实时网络搜索",domain:"MCP层",priority:"高",status:"todo",hours:"2h",note:"STARTUP/INVEST域Skill核心依赖"},
+{id:"5.4",phase:5,name:"MCP — Gmail",domain:"MCP层",priority:"中",status:"todo",hours:"2h",note:"日语客户邮件自动起草"},
+{id:"5.5",phase:5,name:"MCP — 日历",domain:"MCP层",priority:"低",status:"todo",hours:"2h",note:"里程碑自动创建事件"},
+{id:"5.6",phase:5,name:"Memory 配置（本地方案）",domain:"MCP层",priority:"中",status:"todo",hours:"3h",note:"数据隐私优先"},
+{id:"5.7",phase:5,name:"流水线 — WORK 全流程",domain:"自动化层",priority:"高",status:"todo",hours:"8h",note:"需求→方案→合规→报价"},
+{id:"5.8",phase:5,name:"流水线 — STARTUP 分析链",domain:"自动化层",priority:"中",status:"todo",hours:"6h",note:"方向→市场→方案→SEO"},
+{id:"5.9",phase:5,name:"流水线 — INVEST 分析链",domain:"自动化层",priority:"中",status:"todo",hours:"6h",note:"股票→行业+个股→投资判断"},
+{id:"5.10",phase:5,name:"Wiki 自动更新",domain:"自动化层",priority:"低",status:"todo",hours:"4h",note:"新增raw文件时自动触发编译"},
+{id:"6.1",phase:6,name:"项目指挥台 Web 系统",domain:"工具层",priority:"高",status:"active",hours:"8h",note:"GitHub Pages 独立部署"},
+{id:"6.2",phase:6,name:"数据同步机制",domain:"工具层",priority:"高",status:"active",hours:"2h",note:"Claude.ai↔Cowork双向同步桥梁"},
+{id:"6.3",phase:6,name:"Cowork SessionEnd Hook 脚本",domain:"工具层",priority:"高",status:"todo",hours:"3h",note:"Cowork侧完全自动"},
+{id:"6.4",phase:6,name:"踩坑知识库系统化",domain:"工具层",priority:"中",status:"active",hours:"2h",note:"历次失败尝试结构化记录"},
+],
+decisions:[
+{id:1,date:"2026-04-18",phase:2,title:"选择 Karpathy LLM Wiki 作为核心架构",content:"三层分离（raw/wiki/skills/），LLM 负责编译，人负责审核",reason:"与 Claude Code 天然契合，无需 RAG 基础设施，适合现有文档规模",alternatives:"RAG向量数据库 / NotebookLM / Fine-tuning",source:"Claude.ai"},
+{id:2,date:"2026-04-18",phase:0,title:"知识库存放在个人 Google Drive（H盘）",content:"使用 koohuu@gmail.com 的 Google Drive，路径 H:\\マイドライブ\\MyKnowledge\\",reason:"与 Claude 个人账号匹配，Drive MCP 直接可用，无权限问题",alternatives:"公司Workspace Drive / 本地OneDrive",source:"Claude.ai"},
+{id:3,date:"2026-04-18",phase:2,title:"项目层面先行，产品层面后行",content:"先做 T物流项目级别的完整 wiki，再横向扩展到其他产品线",reason:"现有资料是单个项目的完整资料，项目级 wiki 最有价值",alternatives:"直接按产品分类",source:"Claude.ai"},
+{id:4,date:"2026-04-18",phase:2,title:"Wiki 编译指令质量决定知识库价值",content:"采用三视点框架：共通模式/差异判断/风险教训，达到 §A-§E 结构深度",reason:"通用编译指令只做表面整理，无法达到可用标准",alternatives:"直接用通用编译指令",source:"Claude.ai"},
+{id:5,date:"2026-04-18",phase:1,title:"文件命名先于 wiki 编译",content:"先用 kb_rename.py 完成文件命名，再进行 LLM 编译",reason:"命名体系反映产品/流程结构，是编译分类的基础",alternatives:"直接编译不命名",source:"Claude.ai"},
+{id:6,date:"2026-04-18",phase:6,title:"项目管理工具部署到 GitHub Pages",content:"单一 HTML 文件，localStorage 持久化，JSON 导入导出",reason:"独立于 Claude.ai 对话，任何时候打开都能恢复上下文，不依赖对话历史",alternatives:"Claude.ai Artifact / 本地服务",source:"Claude.ai"},
+{id:7,date:"2026-04-18",phase:0,title:"INVEST域 完全独立",content:"投资域与 WORK/STARTUP 域完全不交叉，采用 Zettelkasten 原子化原则",reason:"投资分析逻辑与工作业务完全不同，混用会相互干扰",alternatives:"三域合并管理",source:"Claude.ai"},
+],
+pitfalls:[
+{id:1,date:"2026-04-18",phase:2,title:"Cowork 初次编译 wiki 质量严重不足",what:"用通用编译指令编译 T物流项目资料",result:"21个页面内容过于简单，只是表面信息整理",rootCause:"编译指令缺少三视点框架，没有定义深度标准",solution:"先设计三视点编译指令模板（任务2.0），再重新编译",status:"待解决"},
+{id:2,date:"2026-04-18",phase:2,title:"Wiki 文件保存到错误路径",what:"Cowork 编译后文件存入临时 session 目录",result:"文件在临时路径，可能被清除，没有进入 vault",rootCause:"编译指令没有明确指定输出路径",solution:"编译指令中必须明确指定输出路径为 WORK/wiki/",status:"已解决"},
+{id:3,date:"2026-04-18",phase:0,title:"账号隔离导致 Drive MCP 无法访问",what:"尝试把知识库放在公司 Workspace 账号的 Drive",result:"Claude 个人账号的 Drive MCP 无法访问公司账号文件",rootCause:"Drive MCP 只能访问同账号的 Drive",solution:"知识库改建在个人 Gmail Drive，公司资料手动复制",status:"已解决"},
+{id:4,date:"2026-04-18",phase:0,title:"Cowork Session VM 报错",what:"在 Windows 上打开 Cowork 出现 Session VM process not available",result:"无法执行文件操作任务",rootCause:"Cowork 会话初始化延迟，不是配置问题",solution:"等待10-15秒后重试，或完全退出重新打开",status:"已解决"},
+{id:5,date:"2026-04-18",phase:2,title:"数据分析知识未被识别为独立模块",what:"编译时没有专门说明数据分析是独立模块",result:"数据分析内容被归并到其他页面或被忽略",rootCause:"编译指令的分类框架没有显式包含数据分析维度",solution:"为数据分析单独设计编译指令（任务2.7）",status:"待解决"},
+],
+handoff:{
+currentTask:"开发 MyKnowledge 项目指挥台 Web 系统并部署到 GitHub Pages（任务6.1）",
+completed:"Phase 0 全部完成。T物流项目资料已放入 WORK/raw/。Cowork 初步编译测试完成（质量不足）。Final TodoList 已输出。项目指挥台 HTML 文件已生成。",
+pending:"2.0 Wiki编译指令模板（最优先）。1.0 kb_rename.py升级（API已充值）。6.1 GitHub Pages 部署完成后填入网址。",
+nextEntry:"从任务2.0开始：设计基于三视点框架的 Wiki 编译指令模板。在 Cowork 里先扫描文件了解产品体系，再设计指令。",
+important:"编译前必须完成2.0指令模板。wiki输出路径必须明确指定为 WORK/wiki/。命名(1.0)和指令设计(2.0)可并行推进。",
+history:[]},
+environment:{
+windows:{vault:"H:\\マイドライブ\\MyKnowledge\\",drive:"H:\\マイドライブ\\",obsidian:"已配置",cowork:"已验证可用",claudeCode:"未配置"},
+macMini:{vault:"未配置",drive:"未安装",obsidian:"未安装",cowork:"未安装",claudeCode:"已安装"},
+accounts:[{name:"Claude 个人账号",value:"koohuu@gmail.com",note:"主要使用账号"},{name:"Google 个人 Drive",value:"koohuu@gmail.com (H盘)",note:"知识库存放位置，与Claude账号匹配"},{name:"公司账号",value:"hill@vixio.co.jp",note:"公司Workspace，手动复制资料到个人Drive"},{name:"Anthropic API",value:"已充值",note:"用于 kb_rename.py 脚本"}]
+}};
+
+let D=JSON.parse(JSON.stringify(INIT));
+let tab="dash",selPh=0,extResult=null;
+
+function loadD(){try{const s=localStorage.getItem("kb_cmd_v3");if(s)D=JSON.parse(s);}catch{}}
+function saveD(){try{localStorage.setItem("kb_cmd_v3",JSON.stringify(D));}catch{}}
+function cycleStatus(id){const o=["todo","active","done","blocked"],t=D.tasks.find(x=>x.id===id);if(t){t.status=o[(o.indexOf(t.status)+1)%o.length];saveD();render();}}
+
+function generateReadme(){
+  const done=D.tasks.filter(t=>t.status==="done").length;
+  const active=D.tasks.filter(t=>t.status==="active");
+  const blocked=D.tasks.filter(t=>t.status==="blocked");
+  const highTodo=D.tasks.filter(t=>t.priority==="高"&&t.status!=="done");
+  const recentDec=D.decisions.slice(-3);
+  const unresolvedPit=D.pitfalls.filter(p=>p.status==="待解决");
+  return`# MyKnowledge 项目指挥台 — Claude 读取指令
+
+你好，请读取以下项目状态，立即恢复上下文，无需询问背景信息。
+
+## 项目基本信息
+- 项目名称：MyKnowledge 个人AI知识库系统
+- 架构：Karpathy LLM Wiki（raw/→wiki/→skills/三层）
+- Vault路径：${D.project.vaultPath}
+- 数据文件：${D.project.dataFile}
+${D.project.githubPages?"- 指挥台网址："+D.project.githubPages:""}
+
+## 整体进度
+- 总任务数：${D.tasks.length}
+- 已完成：${done}（${Math.round(done/D.tasks.length*100)}%）
+${D.phases.map(ph=>{const ts=D.tasks.filter(t=>t.phase===ph.id);return`- Phase ${ph.id} ${ph.name}：${cp(ts)}%（${ts.filter(t=>t.status==="done").length}/${ts.length}）`}).join("\n")}
+
+## 当前进行中的任务
+${active.map(t=>`- [${t.id}] ${t.name}（${t.domain} / ${t.priority}优先）`).join("\n")||"无"}
+
+## 阻塞中的任务
+${blocked.map(t=>`- [${t.id}] ${t.name}`).join("\n")||"无"}
+
+## 高优先级待办（未完成）
+${highTodo.slice(0,8).map(t=>`- [${t.id}] ${t.name}（${t.domain}）`).join("\n")}
+
+## 当前会话交接
+- 当前任务：${D.handoff.currentTask}
+- 本次完成：${D.handoff.completed}
+- 待办事项：${D.handoff.pending}
+- 下次入口：${D.handoff.nextEntry}
+- 重要注意：${D.handoff.important}
+
+## 最近决策（最新3条）
+${recentDec.map(d=>`- [${d.date}] ${d.title}：${d.content}`).join("\n")||"无"}
+
+## 未解决的踩坑
+${unresolvedPit.map(p=>`- ${p.title}：${p.rootCause} → 解决方案：${p.solution}`).join("\n")||"无"}
+
+## 环境信息
+- Windows：vault=${D.environment.windows.vault}，Cowork=${D.environment.windows.cowork}
+- Mac mini：${D.environment.macMini.cowork==="已安装"?"已配置":"未配置"}
+- 最后同步：${D.lastSync?new Date(D.lastSync).toLocaleString("zh-CN"):"从未"}
+
+---
+请基于以上状态，告诉我你已经了解了项目全貌，然后等待我的指令。`;
+}
+
+function showReadme(){
+  document.getElementById("readme-text").textContent=generateReadme();
+  document.getElementById("readme-modal").style.display="flex";
+}
+function copyReadme(){
+  navigator.clipboard.writeText(generateReadme()).then(()=>{const b=document.getElementById("readme-copy-btn");if(b){b.textContent="✓ 已复制";b.style.background="#065F46";setTimeout(()=>{b.textContent="复制指令";b.style.background="#1D9E75";},2000);}});
+}
+
+function renderNav(){
+  document.getElementById("nav").innerHTML=TABS.map(t=>`<button class="sb-btn${tab===t.id?" on":""}" onclick="switchTab('${t.id}')"><span>${t.l}</span><span class="sb-btn-s">${t.s}</span></button>`).join("");
+}
+function renderTop(){
+  const t=TABS.find(x=>x.id===tab);
+  document.getElementById("tbt").textContent=t?t.l:"";
+  document.getElementById("tbs").textContent=D.lastSync?"最后同步："+new Date(D.lastSync).toLocaleString("zh-CN"):"";
+  const ap=D.phases.filter(ph=>D.tasks.some(t=>t.phase===ph.id&&t.status==="active")).length;
+  const ht=D.tasks.filter(t=>t.priority==="高"&&t.status!=="done").length;
+  document.getElementById("sb1").textContent="进行中 Phase: "+ap;
+  document.getElementById("sb2").textContent="高优先待办: "+ht;
+  document.getElementById("sb3").textContent=D.lastSync?new Date(D.lastSync).toLocaleDateString("zh-CN"):"";
+}
+function switchTab(id){tab=id;renderNav();renderTop();render();}
+
+function rDash(){
+  const tot=D.tasks.length,dn=D.tasks.filter(t=>t.status==="done").length;
+  const ac=D.tasks.filter(t=>t.status==="active").length,bl=D.tasks.filter(t=>t.status==="blocked").length;
+  const ht=D.tasks.filter(t=>t.priority==="高"&&t.status!=="done").slice(0,5);
+  return`
+<div class="info-panel"><div class="info-title">Claude 读取说明</div><div class="info-body">点击右上角「Claude 读取指令」按钮，复制生成的指令，粘贴给 Claude 或 Cowork，AI 会立即读取所有项目状态恢复上下文，无需重新解释背景。</div></div>
+<div class="g4">
+${[{l:"总体进度 Overall",v:Math.round(dn/tot*100)+"%",s:dn+"/"+tot+" 任务完成",a:"#1D9E75"},{l:"进行中 Active",v:ac,s:"个任务进行中",a:"#378ADD"},{l:"决策记录 Decisions",v:D.decisions.length,s:"踩坑记录 "+D.pitfalls.length+" 条",a:"#BA7517"},{l:"阻塞 Blocked",v:bl,s:bl?"个任务需处理":"当前无阻塞",a:bl?"#E24B4A":"#6B7280"}].map(c=>`<div class="scard" style="border-top-color:${c.a}"><div class="sl">${c.l}</div><div class="sv" style="color:${c.a}">${c.v}</div><div class="ss">${c.s}</div></div>`).join("")}
+</div>
+<div class="g2">
+<div class="card"><div class="ct">Phase 进度</div>${D.phases.map(ph=>{const p=cp(D.tasks.filter(t=>t.phase===ph.id));return`<div class="ph-row"><div class="ph-lbl">Phase ${ph.id} · ${ph.name}</div><div class="ph-bg"><div class="ph-fill" style="width:${p}%;background:${ph.color}"></div></div><div class="ph-pct">${p}%</div></div>`}).join("")}</div>
+<div class="card"><div class="ct">高优先级待办</div>${ht.map(t=>`<div class="ti"><div class="dot" style="background:${SC[t.status]?.d||"#9CA3AF"}"></div><div><div class="tn">${t.id} · ${t.name}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${sb(t.status)}${db(t.domain)}</div></div></div>`).join("")}</div>
+</div>
+<div class="hbox"><div class="ht">会话交接 Session Handoff — 当前状态</div><div class="hg">${[{l:"当前任务",v:D.handoff.currentTask,c:"#1E40AF"},{l:"下次入口 Next Entry",v:D.handoff.nextEntry,c:"#065F46"},{l:"待办事项 Pending",v:D.handoff.pending,c:"#B45309"},{l:"重要注意",v:D.handoff.important,c:"#991B1B"}].map(i=>`<div><div class="hl">${i.l}</div><div class="hv" style="color:${i.c}">${i.v}</div></div>`).join("")}</div></div>`;
+}
+
+function rPhase(){
+  const ts=D.tasks.filter(t=>t.phase===selPh);
+  return`<div class="ptabs">${D.phases.map(ph=>{const p=cp(D.tasks.filter(t=>t.phase===ph.id));const on=selPh===ph.id;return`<button class="ptab" style="${on?"border-color:"+ph.color+";background:"+ph.color+";color:#fff":""}" onclick="selPh=${ph.id};render()">Phase ${ph.id} · ${ph.name} · ${p}%</button>`}).join("")}</div>
+<div class="tgrid">${ts.map(t=>`<div class="tcard" style="border-left-color:${SC[t.status]?.d||"#9CA3AF"}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="tid">${t.id}</span><span style="cursor:pointer" onclick="cycleStatus('${t.id}')" title="点击切换状态">${sb(t.status)}</span></div><div class="tname">${t.name}</div><div class="ttags">${pb(t.priority)}${db(t.domain)}${pl(t.hours,"#F3F4F6","#6B7280")}</div>${t.note?`<div class="tnote">${t.note}</div>`:""}</div>`).join("")}</div>`;
+}
+
+function rTodo(){
+  const fd=document.getElementById("fd")?.value||"全部";
+  const fs=document.getElementById("fs")?.value||"全部";
+  const fp=document.getElementById("fp")?.value||"全部";
+  const fph=document.getElementById("fph")?.value||"全部";
+  const doms=["全部",...new Set(D.tasks.map(t=>t.domain))];
+  const fl=D.tasks.filter(t=>(fd==="全部"||t.domain===fd)&&(fs==="全部"||t.status===fs)&&(fp==="全部"||t.priority===fp)&&(fph==="全部"||t.phase===Number(fph)));
+  return`<div class="frow"><span style="font-size:11px;color:#6B7280">筛选：</span><select id="fd" onchange="render()">${doms.map(d=>`<option${d===fd?" selected":""}>${d}</option>`).join("")}</select><select id="fs" onchange="render()">${["全部","todo","active","done","blocked"].map(s=>`<option${s===fs?" selected":""}>${s}</option>`).join("")}</select><select id="fp" onchange="render()">${["全部","高","中","低"].map(p=>`<option${p===fp?" selected":""}>${p}</option>`).join("")}</select><select id="fph" onchange="render()">${["全部","0","1","2","3","4","5","6"].map(p=>`<option${p===fph?" selected":""}>${p==="全部"?p:"Phase "+p}</option>`).join("")}</select><span style="font-size:11px;color:#9CA3AF;margin-left:auto">共 ${fl.length} 项</span></div>
+<div class="tbl-wrap"><table><thead><tr>${["#","Ph","任务名称","域","优先级","状态（点击切换）","工时","说明"].map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${fl.map(t=>`<tr><td style="font-family:monospace;color:#9CA3AF">${t.id}</td><td>${pl("P"+t.phase,"#F3F4F6","#6B7280")}</td><td style="max-width:220px">${t.name}</td><td>${db(t.domain)}</td><td>${pb(t.priority)}</td><td style="cursor:pointer" onclick="cycleStatus('${t.id}')" title="点击循环切换状态">${sb(t.status)}</td><td style="color:#6B7280">${t.hours}</td><td style="color:#9CA3AF;max-width:180px;font-size:10px">${t.note}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function rDec(){
+  return`<div class="lhd"><span class="lc">${D.decisions.length} 条决策记录 Decision Log</span><button class="badd" style="background:#1D9E75" onclick="toggleDF()">+ 新增决策</button></div>
+<div id="df" style="display:none"><div class="fbox" style="background:#F0FDF4">${[{l:"决策标题 Title",k:"dt"},{l:"决策内容 Content",k:"dc"},{l:"决策原因 Reason",k:"dr"},{l:"备选方案 Alternatives",k:"da"}].map(f=>`<div class="fi"><label class="fl">${f.l}</label><input id="${f.k}" class="finput"></div>`).join("")}<div class="fbtns"><select id="dph">${D.phases.map(p=>`<option value="${p.id}">Phase ${p.id}</option>`).join("")}</select><select id="dsc"><option>Claude.ai</option><option>Cowork</option></select><button class="bsave" style="background:#1D9E75" onclick="addDec()">保存</button><button class="bcancel" onclick="toggleDF()">取消</button></div></div></div>
+<div class="llist">${D.decisions.slice().reverse().map(d=>`<div class="lcard"><div class="lchd"><div class="lct">${d.title}</div><div class="lcm"><span class="lcd">${d.date}</span>${pl("Phase "+d.phase,"#EFF6FF","#1E40AF")}${pl(d.source,"#F0FDF4","#166534")}</div></div><div class="lcb"><div><div class="lfl">决策内容</div><div class="lfv" style="color:#1E40AF">${d.content}</div></div><div><div class="lfl">决策原因</div><div class="lfv" style="color:#065F46">${d.reason}</div></div>${d.alternatives?`<div style="grid-column:1/-1"><div class="lfl">备选方案</div><div class="lfv" style="color:#6B7280">${d.alternatives}</div></div>`:""}</div></div>`).join("")}</div>`;
+}
+function toggleDF(){const f=document.getElementById("df");if(f)f.style.display=f.style.display==="none"?"block":"none";}
+function addDec(){const t=document.getElementById("dt")?.value;if(!t)return;D.decisions.push({id:Date.now(),date:new Date().toISOString().split("T")[0],phase:Number(document.getElementById("dph")?.value||0),title:t,content:document.getElementById("dc")?.value||"",reason:document.getElementById("dr")?.value||"",alternatives:document.getElementById("da")?.value||"",source:document.getElementById("dsc")?.value||"Claude.ai"});saveD();render();}
+
+function rPit(){
+  const sc={"待解决":["#FEE2E2","#991B1B"],"已解决":["#DCFCE7","#166534"],"进行中":["#DBEAFE","#1E40AF"]};
+  return`<div class="lhd"><span class="lc">${D.pitfalls.length} 条踩坑记录 Pitfall Log</span><button class="badd" style="background:#DC2626" onclick="togglePF()">+ 新增踩坑</button></div>
+<div id="pf" style="display:none"><div class="fbox" style="background:#FEF2F2">${[{l:"问题标题",k:"pt"},{l:"做了什么 What",k:"pw"},{l:"结果如何 Result",k:"pr"},{l:"根本原因 Root Cause",k:"prc"},{l:"解决方案 Solution",k:"ps"}].map(f=>`<div class="fi"><label class="fl">${f.l}</label><input id="${f.k}" class="finput"></div>`).join("")}<div class="fbtns"><select id="pst"><option>待解决</option><option>进行中</option><option>已解决</option></select><button class="bsave" style="background:#DC2626" onclick="addPit()">保存</button><button class="bcancel" onclick="togglePF()">取消</button></div></div></div>
+<div class="llist">${D.pitfalls.slice().reverse().map(p=>{const[sbg,sc2]=(sc[p.status]||["#F3F4F6","#6B7280"]);return`<div class="lcard pit-card"><div class="lchd"><div class="lct">${p.title}</div><div class="lcm"><span class="lcd">${p.date}</span>${pl("Phase "+p.phase,"#EFF6FF","#1E40AF")}${pl(p.status,sbg,sc2)}</div></div><div class="lcb"><div><div class="lfl">做了什么</div><div class="lfv" style="color:#374151">${p.what}</div></div><div><div class="lfl">结果如何</div><div class="lfv" style="color:#B45309">${p.result}</div></div><div><div class="lfl">根本原因</div><div class="lfv" style="color:#991B1B">${p.rootCause}</div></div><div><div class="lfl">解决方案</div><div class="lfv" style="color:#065F46">${p.solution}</div></div></div></div>`}).join("")}</div>`;
+}
+function togglePF(){const f=document.getElementById("pf");if(f)f.style.display=f.style.display==="none"?"block":"none";}
+function addPit(){const t=document.getElementById("pt")?.value;if(!t)return;D.pitfalls.push({id:Date.now(),date:new Date().toISOString().split("T")[0],phase:0,title:t,what:document.getElementById("pw")?.value||"",result:document.getElementById("pr")?.value||"",rootCause:document.getElementById("prc")?.value||"",solution:document.getElementById("ps")?.value||"",status:document.getElementById("pst")?.value||"待解决"});saveD();render();}
+
+function rHand(){
+  const prompt=generateReadme();
+  return`<div class="hbtns"><button class="hbtn" style="background:#1D9E75" onclick="toggleHE()">编辑交接文件</button><button class="hbtn" style="background:#1E40AF" id="cpbtn" onclick="copyP()">复制 Claude 读取指令</button></div>
+<div id="hv" style="display:block"><div class="hbox"><div class="hg">${[{l:"当前任务",v:D.handoff.currentTask,c:"#1E40AF"},{l:"本次完成",v:D.handoff.completed,c:"#065F46"},{l:"待办事项 Pending",v:D.handoff.pending,c:"#B45309"},{l:"下次入口 Next Entry",v:D.handoff.nextEntry,c:"#1E40AF"}].map(i=>`<div><div class="hl">${i.l}</div><div class="hv" style="color:${i.c}">${i.v}</div></div>`).join("")}<div style="grid-column:1/-1"><div class="hl">重要注意</div><div class="hv" style="color:#991B1B">${D.handoff.important}</div></div></div></div></div>
+<div id="he" style="display:none"><div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:16px">${[{l:"当前任务",k:"hec",v:D.handoff.currentTask},{l:"本次完成",k:"hep",v:D.handoff.completed},{l:"待办事项",k:"hen",v:D.handoff.pending},{l:"下次入口",k:"heni",v:D.handoff.nextEntry},{l:"重要注意",k:"hei",v:D.handoff.important}].map(f=>`<div style="margin-bottom:12px"><label style="font-size:10px;font-weight:600;color:#6B7280;text-transform:uppercase;display:block;margin-bottom:4px">${f.l}</label><textarea id="${f.k}" rows="2" class="fta" style="border-color:#FDE68A">${f.v||""}</textarea></div>`).join("")}<button class="bsave" style="background:#D97706" onclick="saveH()">保存</button></div></div>
+<div class="pbox"><div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:8px">Claude / Cowork 读取指令（完整版）</div><pre class="ppre" id="pt" style="max-height:300px;overflow-y:auto;font-size:10px;color:#1E40AF">${prompt}</pre></div>
+${(D.handoff.history||[]).length>0?`<div style="margin-top:14px"><div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:10px">历史版本（最近${Math.min(D.handoff.history.length,3)}次）</div>${D.handoff.history.slice(0,3).map(h=>`<div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:12px;margin-bottom:8px"><div style="font-size:10px;color:#9CA3AF;margin-bottom:4px">${(h.savedAt||"").split("T")[0]} 保存</div><div style="font-size:11px;color:#374151">${h.currentTask||""}</div></div>`).join("")}</div>`:""}`;
+}
+function toggleHE(){const v=document.getElementById("hv"),e=document.getElementById("he");if(v&&e){const s=e.style.display==="none";v.style.display=s?"none":"block";e.style.display=s?"block":"none";}}
+function saveH(){const old={...D.handoff};D.handoff={...D.handoff,currentTask:document.getElementById("hec")?.value||"",completed:document.getElementById("hep")?.value||"",pending:document.getElementById("hen")?.value||"",nextEntry:document.getElementById("heni")?.value||"",important:document.getElementById("hei")?.value||"",history:[{...old,savedAt:new Date().toISOString()},...(D.handoff.history||[])].slice(0,10)};saveD();render();}
+function copyP(){navigator.clipboard.writeText(generateReadme()).then(()=>{const b=document.getElementById("cpbtn");if(b){b.textContent="✓ 已复制";b.style.background="#065F46";setTimeout(()=>{b.textContent="复制 Claude 读取指令";b.style.background="#1E40AF";},2000);}});}
+
+function rExt(){
+  return`<div class="ebox"><div style="font-size:13px;font-weight:600;color:#1E40AF;margin-bottom:6px">AI 对话内容提炼 AI Extract</div><div style="font-size:11px;color:#1E40AF;margin-bottom:12px;line-height:1.7">粘贴本次与 Claude 或 Cowork 对话的关键段落，AI 自动识别提炼：决策记录、踩坑记录、任务状态变化、会话交接更新。</div><textarea id="etxt" rows="7" class="fta" style="margin-bottom:10px;border-color:#BFDBFE" placeholder="粘贴对话内容..."></textarea><button style="padding:8px 18px;background:#1E40AF;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12px" onclick="runExt()">开始提炼</button></div>
+<div id="eerr" style="display:none" class="errbox"></div>
+<div id="eres" style="display:none" class="rbox"><div style="font-size:13px;font-weight:600;color:#166534;margin-bottom:12px">提炼结果预览</div><div id="eprev"></div><div style="display:flex;gap:8px;margin-top:12px"><button style="padding:8px 18px;background:#16A34A;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12px" onclick="applyExt()">应用到项目数据</button><button class="bcancel" onclick="document.getElementById('eres').style.display='none'">丢弃</button></div></div>`;
+}
+async function runExt(){
+  const text=document.getElementById("etxt")?.value;if(!text?.trim())return;
+  document.getElementById("eerr").style.display="none";document.getElementById("eres").style.display="none";
+  try{
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:'你是项目管理助手。从对话内容提炼关键信息，严格返回JSON，不要其他文字。格式：{"decisions":[{"title":"","content":"","reason":"","phase":0}],"pitfalls":[{"title":"","what":"","result":"","rootCause":"","solution":"","status":"待解决","phase":0}],"taskUpdates":[{"id":"任务ID","newStatus":"done或active或blocked"}],"handoffUpdate":{"currentTask":"","pending":"","nextEntry":"","important":""}}',messages:[{role:"user",content:"从以下对话提炼项目管理信息：\n\n"+text}]})});
+    const d=await resp.json();extResult=JSON.parse((d.content?.[0]?.text||"{}").replace(/```json|```/g,"").trim());
+    let prev="";
+    if(extResult.decisions?.length)prev+=`<div style="margin-bottom:8px"><div style="font-size:10px;font-weight:600;color:#6B7280;margin-bottom:4px">新增决策 (${extResult.decisions.length}条)</div>${extResult.decisions.map(d=>`<div style="font-size:11px;color:#374151;padding:2px 0">· ${d.title}</div>`).join("")}</div>`;
+    if(extResult.pitfalls?.length)prev+=`<div style="margin-bottom:8px"><div style="font-size:10px;font-weight:600;color:#6B7280;margin-bottom:4px">新增踩坑 (${extResult.pitfalls.length}条)</div>${extResult.pitfalls.map(p=>`<div style="font-size:11px;color:#374151;padding:2px 0">· ${p.title}</div>`).join("")}</div>`;
+    if(extResult.taskUpdates?.length)prev+=`<div><div style="font-size:10px;font-weight:600;color:#6B7280;margin-bottom:4px">任务状态更新 (${extResult.taskUpdates.length}个)</div>${extResult.taskUpdates.map(t=>`<div style="font-size:11px;color:#374151;padding:2px 0">· 任务${t.id} → ${t.newStatus}</div>`).join("")}</div>`;
+    document.getElementById("eprev").innerHTML=prev||`<div style="font-size:11px;color:#6B7280">未识别到明显的项目管理信息</div>`;
+    document.getElementById("eres").style.display="block";
+  }catch(e){const el=document.getElementById("eerr");el.textContent="提炼失败："+e.message;el.style.display="block";}
+}
+function applyExt(){
+  if(!extResult)return;
+  if(extResult.decisions?.length)D.decisions.push(...extResult.decisions.map((d,i)=>({...d,id:Date.now()+i,date:new Date().toISOString().split("T")[0],source:"Claude.ai"})));
+  if(extResult.pitfalls?.length)D.pitfalls.push(...extResult.pitfalls.map((p,i)=>({...p,id:Date.now()+100+i,date:new Date().toISOString().split("T")[0]})));
+  if(extResult.taskUpdates?.length)D.tasks=D.tasks.map(t=>{const u=extResult.taskUpdates.find(x=>x.id===t.id);return u?{...t,status:u.newStatus}:t;});
+  if(extResult.handoffUpdate&&Object.values(extResult.handoffUpdate).some(v=>v))D.handoff={...D.handoff,...Object.fromEntries(Object.entries(extResult.handoffUpdate).filter(([,v])=>v))};
+  saveD();alert("已成功应用提炼结果！");render();
+}
+
+function rEnv(){
+  const ok=v=>["已验证可用","已配置","已安装","已充值"].includes(v);
+  const pend=v=>["未配置","未安装"].includes(v);
+  return`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">${[{t:"Windows 笔记本（外出使用）",e:D.environment.windows,c:"#1E40AF"},{t:"Mac mini（在家 / 办公室）",e:D.environment.macMini,c:"#374151"}].map(m=>`<div class="card"><div style="font-weight:600;color:${m.c};margin-bottom:12px;font-size:13px">${m.t}</div>${Object.entries(m.e).map(([k,v])=>`<div class="erow"><span class="ek">${k}</span><span class="ev" style="color:${ok(v)?"#065F46":pend(v)?"#9CA3AF":"#374151"};font-family:${v.startsWith("H:")?"monospace":"inherit"}">${v}</span></div>`).join("")}</div>`).join("")}</div>
+<div class="card" style="margin-bottom:10px"><div class="ct">账号对照表 Account Map</div>${D.environment.accounts.map(a=>`<div class="ag"><span style="font-size:11px;font-weight:500;color:#374151">${a.name}</span><span style="font-size:11px;color:#1E40AF;font-family:monospace">${a.value}</span><span style="font-size:10px;color:#9CA3AF">${a.note}</span></div>`).join("")}</div>
+<div class="card"><div class="ct">关键路径 Key Paths</div>${[{l:"Vault 根目录",v:D.project.vaultPath},{l:"项目数据文件",v:D.project.dataFile},{l:"WORK/raw/",v:D.project.vaultPath+"WORK\\raw\\"},{l:"WORK/wiki/",v:D.project.vaultPath+"WORK\\wiki\\"},{l:"指挥台网址",v:D.project.githubPages||"（部署后填写）"}].map(p=>`<div class="prow"><span class="pk">${p.l}</span><span style="font-size:10px;color:#374151;background:#F3F4F6;padding:3px 8px;border-radius:4px;font-family:monospace;word-break:break-all">${p.v}</span></div>`).join("")}</div>`;
+}
+
+function rSync(){
+  const cwp=generateReadme();
+  return`<div class="card" style="margin-bottom:10px"><div class="ct">同步状态 Sync Status</div><div class="sstatus">${[{l:"最后同步",v:D.lastSync?new Date(D.lastSync).toLocaleString("zh-CN"):"从未同步",c:"#374151"},{l:"同步来源",v:D.lastSyncSource||"—",c:"#1E40AF"},{l:"数据版本",v:D.version,c:"#065F46"}].map(s=>`<div class="sst"><div class="sstl">${s.l}</div><div class="sstv" style="color:${s.c}">${s.v}</div></div>`).join("")}</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px"><div class="sexp"><div style="font-size:13px;font-weight:600;color:#1E40AF;margin-bottom:6px">导出数据 Export</div><div style="font-size:11px;color:#1E40AF;margin-bottom:12px;line-height:1.6">下载 project_board.json，保存到 vault 的 _system/ 目录，同时可备份到 Google Drive。</div><button class="sbtn" style="background:#1E40AF" onclick="exportD()">导出 project_board.json</button></div>
+<div class="simp"><div style="font-size:13px;font-weight:600;color:#166534;margin-bottom:6px">导入数据 Import <span id="imok" style="display:none;color:#16A34A"> ✓ 成功</span></div><div style="font-size:11px;color:#166534;margin-bottom:12px;line-height:1.6">从本地文件导入，加载 Cowork 或其他设备更新后的最新数据。</div><input id="imf" type="file" accept=".json" onchange="importD(event)" style="display:none"><button class="sbtn" style="background:#16A34A" onclick="document.getElementById('imf').click()">选择 JSON 文件导入</button></div></div>
+<div class="sdrive" style="margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:6px">GitHub Pages 部署说明</div><div style="font-size:11px;color:#6B7280;line-height:1.7">1. 在 GitHub 新建仓库（例如：myknowledge-board）<br>2. 上传此 index.html 文件到仓库根目录<br>3. 进入 Settings → Pages → Source 选择 main 分支<br>4. 几分钟后访问 https://你的用户名.github.io/myknowledge-board/<br>5. 将网址填入下方"指挥台网址"字段</div>
+<div style="margin-top:12px;display:flex;gap:8px;align-items:center"><input id="gh-url" class="finput" style="max-width:360px" placeholder="https://你的用户名.github.io/myknowledge-board/" value="${D.project.githubPages||""}"><button style="padding:7px 14px;background:#374151;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:11px" onclick="saveGhUrl()">保存网址</button></div></div>
+<div class="scw"><div style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:8px">Claude / Cowork 读取指令（用于恢复上下文）</div><div style="font-size:11px;color:#B45309;margin-bottom:10px;line-height:1.6">每次开始新会话时，将以下内容发给 Claude 或 Cowork，AI 会立即读取所有项目状态恢复上下文。</div><pre class="cwpre" id="cwp" style="max-height:250px;overflow-y:auto">${cwp}</pre><button style="padding:8px 14px;background:#D97706;color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:12px" id="cwbtn" onclick="copyCW()">复制读取指令</button></div>`;
+}
+function saveGhUrl(){const v=document.getElementById("gh-url")?.value||"";D.project.githubPages=v;saveD();alert("已保存网址："+v);}
+function exportD(){
+  const b=new Blob([JSON.stringify({...D,lastSync:new Date().toISOString(),lastSyncSource:"Web（导出）"},null,2)],{type:"application/json"});
+  const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="project_board.json";a.click();URL.revokeObjectURL(u);
+  D.lastSync=new Date().toISOString();D.lastSyncSource="Web（导出）";saveD();renderTop();
+}
+function importD(e){
+  const f=e.target.files?.[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{Object.assign(D,JSON.parse(ev.target.result),{lastSync:new Date().toISOString(),lastSyncSource:"文件导入"});saveD();const ok=document.getElementById("imok");if(ok){ok.style.display="inline";setTimeout(()=>ok.style.display="none",3000);}render();renderTop();}catch{alert("JSON 解析失败，请检查文件格式");}};
+  r.readAsText(f);
+}
+function copyCW(){navigator.clipboard.writeText(generateReadme()).then(()=>{const b=document.getElementById("cwbtn");if(b){b.textContent="✓ 已复制";b.style.background="#065F46";setTimeout(()=>{b.textContent="复制读取指令";b.style.background="#D97706";},2000);}});}
+
+function render(){
+  const c=document.getElementById("content");if(!c)return;
+  const m={dash:rDash,phase:rPhase,todo:rTodo,dec:rDec,pit:rPit,hand:rHand,ext:rExt,env:rEnv,sync:rSync};
+  c.innerHTML=(m[tab]||rDash)();
+}
+
+loadD();renderNav();renderTop();render();
+</script>
+</body>
+</html>
