@@ -197,10 +197,10 @@ const cp=ts=>ts.length?Math.round(ts.filter(t=>t.status==="done").length/ts.leng
 
 const INIT={
 version:"1.0.0",lastSync:null,lastSyncSource:null,
-project:{name:"MyKnowledge 个人AI知识库系统",vaultPath:"H:\\マイドライブ\\MyKnowledge\\",dataFile:"H:\\マイドライブ\\MyKnowledge\\_system\\project_board.json",githubPages:""},
+project:{name:"MyKnowledge 个人AI知识库系统",vaultPath:"H:\\YourDrive\\MyKnowledge\\",dataFile:"H:\\YourDrive\\MyKnowledge\\_system\\project_board.json",githubPages:""},
 phases:[{id:0,name:"Vault架构设计",color:"#6B7280"},{id:1,name:"原始资料整理",color:"#1D9E75"},{id:2,name:"LLM Wiki 编译",color:"#534AB7"},{id:3,name:"Skill 体系",color:"#BA7517"},{id:4,name:"运行环境配置",color:"#993C1D"},{id:5,name:"MCP & 自动化",color:"#185FA5"},{id:6,name:"项目指挥台",color:"#CC8800"}],
 tasks:[
-{id:"0.1",phase:0,name:"Vault 整体文件夹结构",domain:"架构层",priority:"高",status:"done",hours:"2h",note:"H:\\マイドライブ\\MyKnowledge\\ 个人Gmail账号"},
+{id:"0.1",phase:0,name:"Vault 整体文件夹结构",domain:"架构层",priority:"高",status:"done",hours:"2h",note:"H:\\YourDrive\\MyKnowledge\\ 个人Gmail账号"},
 {id:"0.2",phase:0,name:"Karpathy 三层目录 raw/wiki/skills/",domain:"架构层",priority:"高",status:"done",hours:"1h",note:"三层分离架构"},
 {id:"0.3",phase:0,name:"CLAUDE.md 根目录基础版",domain:"架构层",priority:"高",status:"done",hours:"2h",note:"基础版完成，Phase 2后需深化"},
 {id:"0.4",phase:0,name:"NAMING_CONVENTION.md 命名规范",domain:"架构层",priority:"高",status:"done",hours:"1h",note:"基础版完成含YAML规范"},
@@ -269,7 +269,7 @@ tasks:[
 ],
 decisions:[
 {id:1,date:"2026-04-18",phase:2,title:"选择 Karpathy LLM Wiki 作为核心架构",content:"三层分离（raw/wiki/skills/），LLM 负责编译，人负责审核",reason:"与 Claude Code 天然契合，无需 RAG 基础设施，适合现有文档规模",alternatives:"RAG向量数据库 / NotebookLM / Fine-tuning",source:"Claude.ai"},
-{id:2,date:"2026-04-18",phase:0,title:"知识库存放在个人 Google Drive（H盘）",content:"使用 koohuu@gmail.com 的 Google Drive，路径 H:\\マイドライブ\\MyKnowledge\\",reason:"与 Claude 个人账号匹配，Drive MCP 直接可用，无权限问题",alternatives:"公司Workspace Drive / 本地OneDrive",source:"Claude.ai"},
+{id:2,date:"2026-04-18",phase:0,title:"知识库存放在个人 Google Drive（H盘）",content:"使用 your-email@gmail.com 的 Google Drive，路径 H:\\YourDrive\\MyKnowledge\\",reason:"与 Claude 个人账号匹配，Drive MCP 直接可用，无权限问题",alternatives:"公司Workspace Drive / 本地OneDrive",source:"Claude.ai"},
 {id:3,date:"2026-04-18",phase:2,title:"项目层面先行，产品层面后行",content:"先做 T物流项目级别的完整 wiki，再横向扩展到其他产品线",reason:"现有资料是单个项目的完整资料，项目级 wiki 最有价值",alternatives:"直接按产品分类",source:"Claude.ai"},
 {id:4,date:"2026-04-18",phase:2,title:"Wiki 编译指令质量决定知识库价值",content:"采用三视点框架：共通模式/差异判断/风险教训，达到 §A-§E 结构深度",reason:"通用编译指令只做表面整理，无法达到可用标准",alternatives:"直接用通用编译指令",source:"Claude.ai"},
 {id:5,date:"2026-04-18",phase:1,title:"文件命名先于 wiki 编译",content:"先用 kb_rename.py 完成文件命名，再进行 LLM 编译",reason:"命名体系反映产品/流程结构，是编译分类的基础",alternatives:"直接编译不命名",source:"Claude.ai"},
@@ -291,9 +291,9 @@ nextEntry:"从任务2.0开始：设计基于三视点框架的 Wiki 编译指令
 important:"编译前必须完成2.0指令模板。wiki输出路径必须明确指定为 WORK/wiki/。命名(1.0)和指令设计(2.0)可并行推进。",
 history:[]},
 environment:{
-windows:{vault:"H:\\マイドライブ\\MyKnowledge\\",drive:"H:\\マイドライブ\\",obsidian:"已配置",cowork:"已验证可用",claudeCode:"未配置"},
+windows:{vault:"H:\\YourDrive\\MyKnowledge\\",drive:"H:\\YourDrive\\",obsidian:"已配置",cowork:"已验证可用",claudeCode:"未配置"},
 macMini:{vault:"未配置",drive:"未安装",obsidian:"未安装",cowork:"未安装",claudeCode:"已安装"},
-accounts:[{name:"Claude 个人账号",value:"koohuu@gmail.com",note:"主要使用账号"},{name:"Google 个人 Drive",value:"koohuu@gmail.com (H盘)",note:"知识库存放位置，与Claude账号匹配"},{name:"公司账号",value:"hill@vixio.co.jp",note:"公司Workspace，手动复制资料到个人Drive"},{name:"Anthropic API",value:"已充值",note:"用于 kb_rename.py 脚本"}]
+accounts:[{name:"Claude 个人账号",value:"your-email@gmail.com",note:"主要使用账号"},{name:"Google 个人 Drive",value:"your-email@gmail.com (H盘)",note:"知识库存放位置，与Claude账号匹配"},{name:"公司账号",value:"your-company@example.com",note:"公司Workspace，手动复制资料到个人Drive"},{name:"Anthropic API",value:"已充值",note:"用于 kb_rename.py 脚本"}]
 }};
 
 let D=JSON.parse(JSON.stringify(INIT));
